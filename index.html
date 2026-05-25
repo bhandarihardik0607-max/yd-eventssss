@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YD Events & Dreamers | Curated by Naval Kishore</title>
+
+    <!-- Tailwind CSS (via CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Tailwind Configuration for Elegant Wedding Theme -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FCFCFA', // Main background - pure soft white
+                        sand: '#F4F1EA',  // Secondary background - warm off-white
+                        blush: '#F5EBE9', // Subtle pink highlight
+                        gold: '#C5A880',  // Muted elegant gold
+                        charcoal: '#2C2A29', // Main text - softer than pure black
+                        softgray: '#6B6865', // Secondary text
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 40px -10px rgba(0,0,0,0.05)',
+                        'glow': '0 0 20px rgba(197, 168, 128, 0.15)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts: Playfair Display for elegant headings, Inter for readable body text -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- GSAP for Smooth Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <script>
+        window.appData = function() {
+            return {
+                activeTab: 1,
+                tabs: [
+                    { id: 1, name: 'YD Events' },
+                    { id: 2, name: 'Dreamers Wedding' },
+                    { id: 3, name: 'Awaara BTS' },
+                    { id: 4, name: 'Enquire' }
+                ],
+                
+                // Slideshow Logic for Tab 1
+                currentSlide: 0,
+                slides: [
+                    {
+                        img: 'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=2070&auto=format&fit=crop',
+                        title: 'Himanshu & Shivani',
+                        subtitle: '#shivanshu - A Viral Love Story'
+                    },
+                    {
+                        img: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=2069&auto=format&fit=crop',
+                        title: 'Neel & Shivangi',
+                        subtitle: '#neelkishubhghari - A Royal Affair'
+                    },
+                    {
+                        img: 'https://images.unsplash.com/photo-1606800052052-a08af7148866?q=80&w=2070&auto=format&fit=crop',
+                        title: 'YD Events Exclusive',
+                        subtitle: 'Curated by Naval Kishore'
+                    }
+                ],
+                slideInterval: null,
+
+                // Form Logic
+                formStep: 1,
+                formData: {
+                    name: '',
+                    date: '',
+                    venue: '',
+                    service: 'Complete Package (Media + Choreography)'
+                },
+
+                // Scroll Animation Observer
+                scrollObserver: null,
+
+                initApp() {
+                    this.startSlideshow();
+                    this.initScrollAnimations();
+                    
+                    // Watch for tab changes to reset scroll and trigger animations
+                    this.$watch('activeTab', (value) => {
+                        this.refreshScrollAnimations();
+                        if(value === 1) {
+                            this.startSlideshow();
+                        } else {
+                            this.stopSlideshow();
+                        }
+                    });
+                },
+
+                switchTab(id) {
+                    if (this.activeTab === id) return;
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    this.activeTab = id;
+                },
+
+                // Carousel Controls
+                startSlideshow() {
+                    this.stopSlideshow();
+                    this.slideInterval = setInterval(() => {
+                        this.nextSlide();
+                    }, 5000);
+                },
+                stopSlideshow() {
+                    if (this.slideInterval) clearInterval(this.slideInterval);
+                },
+                nextSlide() {
+                    this.currentSlide = (this.currentSlide + 1) % this.slides.length;
+                },
+                prevSlide() {
+                    this.currentSlide = (this.currentSlide - 1 + this.slides.length) % this.slides.length;
+                },
+                setSlide(index) {
+                    this.currentSlide = index;
+                    this.startSlideshow(); 
+                },
+
+                // Intersection Observer for Butter-Smooth Scroll Reveals
+                initScrollAnimations() {
+                    this.scrollObserver = new IntersectionObserver((entries) => {
+                        entries.forEach(entry => {
+                            if (entry.isIntersecting) {
+                                gsap.to(entry.target, { 
+                                    y: 0, 
+                                    opacity: 1, 
+                                    duration: 1.2, 
+                                    ease: "power3.out" 
+                                });
+                                this.scrollObserver.unobserve(entry.target);
+                            }
+                        });
+                    }, { threshold: 0.1, rootMargin: "0px 0px -50px 0px" });
+                    
+                    this.refreshScrollAnimations();
+                },
+
+                refreshScrollAnimations() {
+                    setTimeout(() => {
+                        document.querySelectorAll('.scroll-reveal').forEach(el => {
+                            // Reset state for new tabs
+                            gsap.set(el, { y: 40, opacity: 0 });
+                            this.scrollObserver.observe(el);
+                        });
+                    }, 100);
+                },
+
+                submitForm(event) {
+                    const btn = event.currentTarget;
+                    const originalText = btn.innerHTML;
+                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending Details...';
+                    
+                    setTimeout(() => {
+                        this.formStep = 2; // Show success message
+                        btn.innerHTML = originalText;
+                        
+                        setTimeout(() => {
+                            this.formStep = 1;
+                            this.formData = { name: '', date: '', venue: '', service: 'Complete Package (Media + Choreography)' };
+                        }, 8000);
+                    }, 2000);
+                }
+            };
+        };
+    </script>
+
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <style>
+        body {
+            background-color: theme('colors.cream');
+            color: theme('colors.charcoal');
+            overflow-x: hidden;
+        }
+
+        /* Custom elegant scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: theme('colors.cream');
+        }
+        ::-webkit-scrollbar-thumb {
+            background: theme('colors.gold');
+            border-radius: 10px;
+        }
+
+        .tab-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            grid-template-rows: 1fr;
+            width: 100%;
+        }
+        .tab-pane {
+            grid-column: 1;
+            grid-row: 1;
+            width: 100%;
+        }
+
+        /* Soft image loading transitions */
+        .slide-image {
+            transition: opacity 1.5s ease-in-out, transform 7s ease-out;
+        }
+        .slide-active {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+        .slide-inactive {
+            opacity: 0;
+            transform: scale(1);
+        }
+
+        /* Utility class for GSAP scroll animations */
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            will-change: opacity, transform;
+        }
+        
+        .bg-subtle-gradient {
+            background: linear-gradient(180deg, theme('colors.cream') 0%, theme('colors.sand') 50%, theme('colors.cream') 100%);
+        }
+    </style>
+</head>
+<body x-data="appData()" x-init="initApp()" class="antialiased font-sans selection:bg-blush selection:text-charcoal flex flex-col min-h-screen">
+
+    <nav class="fixed top-0 left-0 w-full z-50 bg-cream/90 backdrop-blur-md border-b border-sand shadow-sm transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <!-- Brand -->
+            <div class="flex flex-col cursor-pointer group" @click="switchTab(1)">
+                <span class="text-2xl font-serif font-bold tracking-wide text-charcoal">YD <span class="text-gold italic font-normal">Events</span></span>
+                <span class="text-[10px] uppercase tracking-[0.2em] text-softgray -mt-1 group-hover:text-gold transition-colors">By Naval Kishore</span>
+            </div>
+
+            <!-- Desktop Tabs & CTA -->
+            <div class="hidden md:flex items-center">
+                <!-- Navigation Links with proper right margin to separate from button -->
+                <div class="flex items-center gap-8 mr-8">
+                    <template x-for="tab in tabs" :key="tab.id">
+                        <button 
+                            @click="switchTab(tab.id)"
+                            :class="{ 'text-gold border-b-2 border-gold': activeTab === tab.id, 'text-softgray hover:text-charcoal border-b-2 border-transparent hover:border-sand': activeTab !== tab.id }"
+                            class="pb-1 text-sm uppercase tracking-[0.15em] font-medium transition-all duration-300"
+                        >
+                            <span x-text="tab.name"></span>
+                        </button>
+                    </template>
+                </div>
+
+                <!-- Connect CTA -->
+                <button @click="switchTab(4)" class="px-7 py-3 bg-charcoal text-cream text-xs uppercase tracking-[0.2em] hover:bg-gold transition-colors duration-300 rounded-sm shadow-md hover:shadow-glow">
+                    Book Us
+                </button>
+            </div>
+            
+            <!-- Mobile Menu Toggle -->
+            <button class="md:hidden text-charcoal p-2">
+                <i class="fa-solid fa-bars text-xl"></i>
+            </button>
+        </div>
+    </nav>
+
+    <main class="flex-grow pt-20 tab-container relative">
+
+        <!-- ==========================================
+             TAB 1: HOME / WEDDINGS PORTFOLIO
+             ========================================== -->
+        <section 
+            x-show="activeTab === 1"
+            x-transition:enter="transition-all duration-700 ease-out delay-100"
+            x-transition:enter-start="opacity-0 translate-y-8"
+            x-transition:enter-end="opacity-100 translate-y-0"
+            x-transition:leave="transition-all duration-300 ease-in"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            class="tab-pane bg-cream"
+        >
+            <!-- Hero Slideshow -->
+            <div class="relative w-full h-[75vh] md:h-[90vh] bg-sand overflow-hidden group">
+                <!-- Images -->
+                <template x-for="(slide, index) in slides" :key="index">
+                    <img 
+                        :src="slide.img" 
+                        alt="Wedding Portrait" 
+                        class="absolute inset-0 w-full h-full object-cover slide-image"
+                        :class="currentSlide === index ? 'slide-active z-10' : 'slide-inactive z-0'"
+                    >
+                </template>
+                
+                <!-- Gentle Gradient Overlay -->
+                <div class="absolute inset-0 bg-gradient-to-t from-charcoal/70 via-charcoal/20 to-transparent z-20 pointer-events-none"></div>
+
+                <!-- Slide Content -->
+                <div class="absolute inset-0 z-30 flex flex-col items-center justify-end pb-28 text-center px-4 pointer-events-none">
+                    <template x-for="(slide, index) in slides" :key="'text-'+index">
+                        <div class="absolute bottom-28 text-cream w-full max-w-4xl mx-auto transition-all duration-1000 ease-in-out"
+                             :class="currentSlide === index ? 'opacity-100 translate-y-0 z-10' : 'opacity-0 translate-y-4 -z-10'">
+                            <p class="text-xs md:text-sm uppercase tracking-[0.4em] mb-5 text-gold font-medium drop-shadow-md" x-text="slide.subtitle"></p>
+                            <h2 class="text-5xl md:text-8xl font-serif font-medium mb-6 drop-shadow-lg" x-text="slide.title"></h2>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Navigation Controls -->
+                <div class="absolute bottom-10 left-0 w-full z-40 flex justify-center items-center gap-6">
+                    <button @click="prevSlide()" class="w-12 h-12 rounded-full border border-cream/50 text-cream flex items-center justify-center hover:bg-cream hover:text-charcoal transition-colors backdrop-blur-sm">
+                        <i class="fa-solid fa-chevron-left text-sm"></i>
+                    </button>
+                    <!-- Indicators -->
+                    <div class="flex gap-3">
+                        <template x-for="(slide, index) in slides" :key="'dot-'+index">
+                            <button @click="setSlide(index)" :class="currentSlide === index ? 'w-10 bg-gold' : 'w-2 bg-cream/70'" class="h-2 rounded-full transition-all duration-500"></button>
+                        </template>
+                    </div>
+                    <button @click="nextSlide()" class="w-12 h-12 rounded-full border border-cream/50 text-cream flex items-center justify-center hover:bg-cream hover:text-charcoal transition-colors backdrop-blur-sm">
+                        <i class="fa-solid fa-chevron-right text-sm"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-6 py-24 md:py-32">
+                <!-- Philosophy -->
+                <div class="text-center scroll-reveal mb-32 max-w-4xl mx-auto">
+                    <p class="text-gold uppercase tracking-[0.2em] text-sm mb-6 font-medium">The Vision</p>
+                    <h2 class="text-4xl md:text-6xl font-serif text-charcoal mb-8 leading-tight">"We don't just organize weddings; <br><span class="italic text-gold">we craft lifelong legacies.</span>"</h2>
+                    <p class="text-softgray text-lg leading-relaxed mb-8">
+                        Led by Naval Kishore, YD Events is born from a desire to elevate the traditional wedding into a deeply personal, cinematic experience. We believe your wedding is not a production line; it is a bespoke piece of art. From the quiet, nervous smiles in the vanity room to the grand, tearful farewells, we pay extraordinary attention to the fleeting emotions that make your big day uniquely yours.
+                    </p>
+                    <img src="https://images.unsplash.com/photo-1574868285521-8316279eb11c?q=80&w=300&auto=format&fit=crop" alt="Signature" class="mx-auto w-32 opacity-60 grayscale mix-blend-multiply">
+                    <p class="mt-4 font-serif italic text-charcoal">Naval Kishore</p>
+                </div>
+
+                <!-- Deep Dive Services -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-24">
+                    <!-- Text Left, Image Right -->
+                    <div class="flex flex-col justify-center scroll-reveal order-2 md:order-1">
+                        <h3 class="text-3xl font-serif text-charcoal mb-6">Candid Photography & Heirloom Portraits</h3>
+                        <p class="text-softgray leading-relaxed mb-6">
+                            We believe in unposed, raw emotions. Our lenses capture the essence of your relationships—the stolen glances between the couple, the proud tears of parents, and the uninhibited laughter of friends. We blend into the background, allowing the magic to happen naturally.
+                        </p>
+                        <ul class="space-y-3 text-sm text-charcoal mb-8">
+                            <li class="flex items-center gap-3"><i class="fa-solid fa-diamond text-gold text-xs"></i> 2-3 Dedicated Candid Specialists</li>
+                            <li class="flex items-center gap-3"><i class="fa-solid fa-diamond text-gold text-xs"></i> Fine-Art Portrait Sessions</li>
+                            <li class="flex items-center gap-3"><i class="fa-solid fa-diamond text-gold text-xs"></i> Non-Intrusive Shooting Style</li>
+                        </ul>
+                    </div>
+                    <div class="scroll-reveal relative order-1 md:order-2">
+                        <div class="absolute inset-0 bg-sand translate-x-4 translate-y-4 rounded-sm -z-10"></div>
+                        <img src="https://images.unsplash.com/photo-1532712938310-34cb3982ef74?q=80&w=800&auto=format&fit=crop" class="w-full h-[400px] object-cover rounded-sm shadow-soft" alt="Candid Moment">
+                    </div>
+
+                    <!-- Image Left, Text Right -->
+                    <div class="scroll-reveal relative">
+                        <div class="absolute inset-0 bg-blush -translate-x-4 translate-y-4 rounded-sm -z-10"></div>
+                        <img src="https://images.unsplash.com/photo-1606800052052-a08af7148866?q=80&w=800&auto=format&fit=crop" class="w-full h-[400px] object-cover rounded-sm shadow-soft" alt="Cinematic Film">
+                    </div>
+                    <div class="flex flex-col justify-center scroll-reveal pl-0 md:pl-8">
+                        <h3 class="text-3xl font-serif text-charcoal mb-6">Cinematic Wedding Films</h3>
+                        <p class="text-softgray leading-relaxed mb-6">
+                            Your love story directed like a high-end movie. We utilize cinema-grade cameras, drone sweeps, and carefully curated audio design to give you goosebumps every time you press play. We focus on storytelling, weaving speeches and vows into breathtaking visuals.
+                        </p>
+                        <ul class="space-y-3 text-sm text-charcoal mb-8">
+                            <li class="flex items-center gap-3"><i class="fa-solid fa-diamond text-gold text-xs"></i> 4K/8K Resolution Delivery</li>
+                            <li class="flex items-center gap-3"><i class="fa-solid fa-diamond text-gold text-xs"></i> Licensed International Music</li>
+                            <li class="flex items-center gap-3"><i class="fa-solid fa-diamond text-gold text-xs"></i> 60-Second Teasers & Full Documentaries</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-subtle-gradient py-24 border-y border-sand">
+                <div class="max-w-7xl mx-auto px-6">
+                    <div class="text-center scroll-reveal mb-20">
+                        <h2 class="text-4xl font-serif text-charcoal mb-4">The YD Experience</h2>
+                        <div class="w-16 h-px bg-gold mx-auto"></div>
+                        <p class="mt-6 text-softgray max-w-2xl mx-auto">A seamless, stress-free journey from the moment you say "Hello" to the delivery of your physical heirloom albums.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-8 relative">
+                        <!-- Desktop connecting line -->
+                        <div class="hidden md:block absolute top-12 left-0 w-full h-px bg-gold/30"></div>
+                        
+                        <!-- Steps -->
+                        <div class="scroll-reveal text-center relative z-10">
+                            <div class="w-24 h-24 bg-cream rounded-full border border-gold/30 shadow-soft mx-auto flex items-center justify-center mb-6 text-gold text-2xl font-serif italic">01</div>
+                            <h4 class="font-bold text-charcoal mb-2 uppercase tracking-widest text-sm">Consultation</h4>
+                            <p class="text-sm text-softgray">Meeting Naval & the team to understand your vibe, family dynamics, and specific aesthetic desires.</p>
+                        </div>
+                        <div class="scroll-reveal text-center relative z-10" style="transition-delay: 100ms;">
+                            <div class="w-24 h-24 bg-cream rounded-full border border-gold/30 shadow-soft mx-auto flex items-center justify-center mb-6 text-gold text-2xl font-serif italic">02</div>
+                            <h4 class="font-bold text-charcoal mb-2 uppercase tracking-widest text-sm">Pre-Wedding</h4>
+                            <p class="text-sm text-softgray">A relaxed, styled shoot to break the ice with the camera and create stunning save-the-date assets.</p>
+                        </div>
+                        <div class="scroll-reveal text-center relative z-10" style="transition-delay: 200ms;">
+                            <div class="w-24 h-24 bg-cream rounded-full border border-gold/30 shadow-soft mx-auto flex items-center justify-center mb-6 text-gold text-2xl font-serif italic">03</div>
+                            <h4 class="font-bold text-charcoal mb-2 uppercase tracking-widest text-sm">The Big Days</h4>
+                            <p class="text-sm text-softgray">Unobtrusive, comprehensive coverage of all your events, executing the meticulously planned brief.</p>
+                        </div>
+                        <div class="scroll-reveal text-center relative z-10" style="transition-delay: 300ms;">
+                            <div class="w-24 h-24 bg-cream rounded-full border border-gold/30 shadow-soft mx-auto flex items-center justify-center mb-6 text-gold text-2xl font-serif italic">04</div>
+                            <h4 class="font-bold text-charcoal mb-2 uppercase tracking-widest text-sm">Delivery</h4>
+                            <p class="text-sm text-softgray">Experiencing the magic. Same-day digital snippets, followed by a grand reveal of films and physical albums.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             TAB 2: CHOREOGRAPHY & REVIEWS
+             ========================================== -->
+        <section 
+            x-show="activeTab === 2"
+            x-transition:enter="transition-all duration-700 ease-out delay-100"
+            x-transition:enter-start="opacity-0 translate-y-8"
+            x-transition:enter-end="opacity-100 translate-y-0"
+            x-transition:leave="transition-all duration-300 ease-in"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            class="tab-pane bg-cream"
+        >
+            <!-- Dreamers Hero -->
+            <div class="relative w-full h-[60vh] bg-charcoal overflow-hidden flex items-center justify-center">
+                <img src="https://images.unsplash.com/photo-1549429402-9ff0f111f181?q=80&w=2000&auto=format&fit=crop" class="absolute inset-0 w-full h-full object-cover opacity-40 mix-blend-luminosity">
+                <div class="absolute inset-0 bg-gradient-to-b from-transparent to-charcoal/90"></div>
+                
+                <div class="relative z-10 text-center px-6 max-w-4xl scroll-reveal text-cream">
+                    <p class="text-gold uppercase tracking-[0.3em] text-sm mb-4 font-medium">Under the vision of Naval Kishore</p>
+                    <h2 class="text-5xl md:text-7xl font-serif mb-6 leading-tight">Dreamers Wedding</h2>
+                    <p class="text-lg md:text-xl font-light tracking-wide opacity-90">Where Sangeet choreography turns into viral phenomena.</p>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-6 py-24">
+                
+                <!-- Viral Couples Section -->
+                <div class="scroll-reveal text-center mb-20 max-w-3xl mx-auto">
+                    <h3 class="text-3xl font-serif text-charcoal mb-6">The Anatomy of a Viral Sangeet</h3>
+                    <p class="text-softgray leading-relaxed">
+                        It's not just about teaching steps; it's about translating your unique chemistry into a performance that commands the room. Dreamers Wedding has consistently set the internet ablaze, creating massive viral moments for iconic couples. We specialize in routines that look professional yet feel effortlessly natural, regardless of your dancing background.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 mb-32">
+                    <!-- Shivanshu -->
+                    <div class="bg-sand p-8 rounded-2xl shadow-soft scroll-reveal group hover:bg-blush transition-colors duration-500">
+                        <div class="flex items-center gap-4 mb-6 border-b border-gold/20 pb-6">
+                            <img src="https://images.unsplash.com/photo-1519741497674-611481863552?w=100&h=100&fit=crop" class="w-16 h-16 rounded-full object-cover shadow-md">
+                            <div>
+                                <h4 class="text-xl font-serif text-charcoal">Himanshu & Shivani</h4>
+                                <a href="https://www.instagram.com/shivanshu._diaries?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="_blank" class="text-gold text-sm font-medium hover:text-charcoal transition-colors">@shivanshu._diaries <i class="fa-solid fa-arrow-up-right-from-square text-xs ml-1"></i></a>
+                            </div>
+                        </div>
+                        <p class="text-softgray italic mb-6">"The #shivanshu Sangeet wasn't just a dance; it was an emotion that captivated millions. Dreamers choreographed a medley that blended their fiery romance with explosive energy."</p>
+                        <div class="flex gap-4">
+                            <span class="px-3 py-1 bg-cream rounded-full text-xs uppercase tracking-widest text-charcoal border border-gold/30">Couple Solo</span>
+                            <span class="px-3 py-1 bg-cream rounded-full text-xs uppercase tracking-widest text-charcoal border border-gold/30">5M+ Views</span>
+                        </div>
+                    </div>
+
+                    <!-- Neelkishubhghari -->
+                    <div class="bg-sand p-8 rounded-2xl shadow-soft scroll-reveal group hover:bg-blush transition-colors duration-500" style="transition-delay: 100ms;">
+                        <div class="flex items-center gap-4 mb-6 border-b border-gold/20 pb-6">
+                            <img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=100&h=100&fit=crop" class="w-16 h-16 rounded-full object-cover shadow-md">
+                            <div>
+                                <h4 class="text-xl font-serif text-charcoal">Neel & Shivangi</h4>
+                                <a href="https://www.instagram.com/neelkishubhghari?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="_blank" class="text-gold text-sm font-medium hover:text-charcoal transition-colors">@neelkishubhghari <i class="fa-solid fa-arrow-up-right-from-square text-xs ml-1"></i></a>
+                            </div>
+                        </div>
+                        <p class="text-softgray italic mb-6">"A royal affair defined by grace. The #neelkishubhghari performance was a masterclass in elegant, synchronized storytelling that left the entire audience in awe."</p>
+                        <div class="flex gap-4">
+                            <span class="px-3 py-1 bg-cream rounded-full text-xs uppercase tracking-widest text-charcoal border border-gold/30">Bridal Entry</span>
+                            <span class="px-3 py-1 bg-cream rounded-full text-xs uppercase tracking-widest text-charcoal border border-gold/30">Grand Medley</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Choreography Process & Types -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center mb-32">
+                    <div class="scroll-reveal">
+                        <img src="https://images.unsplash.com/photo-1504609774755-94cb831e5f80?q=80&w=1000&auto=format&fit=crop" class="w-full h-[600px] object-cover rounded-t-full shadow-soft" alt="Choreography Rehearsal">
+                    </div>
+                    <div class="scroll-reveal">
+                        <p class="text-gold uppercase tracking-[0.2em] text-sm mb-4">The Process</p>
+                        <h3 class="text-4xl font-serif text-charcoal mb-8">Crafting Your Stage</h3>
+                        
+                        <div class="space-y-8">
+                            <div class="flex items-start gap-4">
+                                <div class="w-10 h-10 rounded-full bg-blush flex items-center justify-center text-gold font-serif italic mt-1">1</div>
+                                <div>
+                                    <h4 class="font-bold text-charcoal text-lg mb-2">Track Architecture</h4>
+                                    <p class="text-softgray text-sm leading-relaxed">We don't just use standard songs. We mix, cut, and master custom medleys with beat-drops and sound effects specifically tailored to your narrative.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4">
+                                <div class="w-10 h-10 rounded-full bg-blush flex items-center justify-center text-gold font-serif italic mt-1">2</div>
+                                <div>
+                                    <h4 class="font-bold text-charcoal text-lg mb-2">Virtual & Physical Rehearsals</h4>
+                                    <p class="text-softgray text-sm leading-relaxed">Managing a massive family? We provide high-quality, step-by-step tutorial videos, plus Zoom sessions across time zones, culminating in energetic on-ground rehearsals.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4">
+                                <div class="w-10 h-10 rounded-full bg-blush flex items-center justify-center text-gold font-serif italic mt-1">3</div>
+                                <div>
+                                    <h4 class="font-bold text-charcoal text-lg mb-2">Show Direction</h4>
+                                    <p class="text-softgray text-sm leading-relaxed">We manage the stage during the event. Coordinating with light and sound technicians to ensure spotlights hit right on the final pose.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reviews Section -->
+                <div class="bg-subtle-gradient p-10 md:p-16 rounded-3xl border border-sand scroll-reveal">
+                    <div class="text-center mb-16">
+                        <h3 class="text-3xl font-serif text-charcoal">Words from the Stage</h3>
+                        <div class="w-16 h-px bg-gold mx-auto mt-6"></div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div class="bg-cream p-8 rounded-2xl shadow-sm relative hover:-translate-y-2 transition-transform duration-300">
+                            <i class="fa-solid fa-quote-left absolute top-6 left-6 text-blush text-4xl opacity-60"></i>
+                            <p class="text-softgray italic mb-8 relative z-10 pt-4 text-sm leading-relaxed">"We had two left feet, but the Dreamers team made us look like professionals! The rehearsals were the most fun part of our wedding prep. The whole family loved it."</p>
+                            <div class="flex items-center gap-4 mt-auto">
+                                <div class="w-10 h-10 bg-gold rounded-full flex items-center justify-center text-cream font-serif font-bold">N</div>
+                                <div>
+                                    <h4 class="font-bold text-charcoal text-sm">Neha & Vikram</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-cream p-8 rounded-2xl shadow-sm relative hover:-translate-y-2 transition-transform duration-300">
+                            <i class="fa-solid fa-quote-left absolute top-6 left-6 text-blush text-4xl opacity-60"></i>
+                            <p class="text-softgray italic mb-8 relative z-10 pt-4 text-sm leading-relaxed">"They managed to coordinate a dance with 30 of our relatives across 4 different time zones via Zoom before the main event. Absolute lifesavers."</p>
+                            <div class="flex items-center gap-4 mt-auto">
+                                <div class="w-10 h-10 bg-charcoal rounded-full flex items-center justify-center text-cream font-serif font-bold">A</div>
+                                <div>
+                                    <h4 class="font-bold text-charcoal text-sm">Anjali & Rahul</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-cream p-8 rounded-2xl shadow-sm relative hover:-translate-y-2 transition-transform duration-300">
+                            <i class="fa-solid fa-quote-left absolute top-6 left-6 text-blush text-4xl opacity-60"></i>
+                            <p class="text-softgray italic mb-8 relative z-10 pt-4 text-sm leading-relaxed">"The mashup they created for our solo was incredible. They understood exactly what we wanted—something soft that transitioned into an absolute party."</p>
+                            <div class="flex items-center gap-4 mt-auto">
+                                <div class="w-10 h-10 bg-blush rounded-full flex items-center justify-center text-charcoal font-serif font-bold">S</div>
+                                <div>
+                                    <h4 class="font-bold text-charcoal text-sm">Sneha & Kartik</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             TAB 3: AWAARA BTS (Behind the Scenes)
+             ========================================== -->
+        <section 
+            x-show="activeTab === 3"
+            x-transition:enter="transition-all duration-700 ease-out delay-100"
+            x-transition:enter-start="opacity-0 translate-y-8"
+            x-transition:enter-end="opacity-100 translate-y-0"
+            x-transition:leave="transition-all duration-300 ease-in"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            class="tab-pane bg-cream pb-24"
+        >
+            <!-- High-Impact Stats Banner -->
+            <div class="bg-charcoal text-cream py-20 border-b-4 border-gold">
+                <div class="max-w-7xl mx-auto px-6 text-center scroll-reveal">
+                    <h2 class="text-4xl md:text-6xl font-serif mb-6">Awaara BTS</h2>
+                    <p class="text-lg font-light text-gray-300 max-w-2xl mx-auto mb-12">The unseen hustle, the midnight edits, and the sheer madness of capturing love on the fly.</p>
+                    
+                    <div class="flex flex-col md:flex-row justify-center gap-8 md:gap-16">
+                        <div class="flex flex-col items-center">
+                            <span class="text-5xl md:text-7xl font-serif text-gold mb-2">5.1M+</span>
+                            <span class="uppercase tracking-[0.2em] text-xs text-gray-400">Highest Reel Views</span>
+                        </div>
+                        <div class="hidden md:block w-px h-24 bg-gray-600"></div>
+                        <div class="flex flex-col items-center">
+                            <div class="flex items-center gap-3 mb-2 text-gold">
+                                <i class="fa-brands fa-google-drive text-4xl md:text-5xl"></i>
+                                <span class="text-5xl md:text-7xl font-serif">Same Day</span>
+                            </div>
+                            <span class="uppercase tracking-[0.2em] text-xs text-gray-400">Photo & Video Delivery</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-6 mt-24">
+                
+                <!-- The Same Day Magic Explainer -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 mb-32 items-center">
+                    <div class="scroll-reveal order-2 lg:order-1">
+                        <h3 class="text-4xl font-serif text-charcoal mb-6">The "Same-Day" Magic</h3>
+                        <p class="text-softgray leading-relaxed mb-6">
+                            In an age of instant gratification, waiting months for your wedding photos is archaic. The Awaara BTS pipeline is engineered for speed without sacrificing an ounce of quality.
+                        </p>
+                        <p class="text-softgray leading-relaxed mb-8">
+                            While the reception is still going on, our on-site editors are already working. We cull, color-grade, and export stunning highlights, instantly uploading them to a secure Google Drive link shared with you and your guests before the night ends.
+                        </p>
+                        
+                        <div class="bg-blush p-6 rounded-xl border border-sand">
+                            <h4 class="font-bold text-charcoal mb-3 flex items-center gap-2"><i class="fa-solid fa-bolt text-gold"></i> What you get immediately:</h4>
+                            <ul class="space-y-2 text-sm text-softgray">
+                                <li>• 50-100 Fully Edited Sneak Peek Photos</li>
+                                <li>• A 30-second formatted Reel for Instagram</li>
+                                <li>• Live Google Drive sync to share with guests instantly</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="scroll-reveal relative order-1 lg:order-2">
+                        <img src="https://images.unsplash.com/photo-1610173826011-061033621415?q=80&w=1000&auto=format&fit=crop" class="w-full h-[500px] object-cover rounded-2xl shadow-soft" alt="Editors working">
+                        <div class="absolute -bottom-10 -left-10 bg-cream p-6 rounded-2xl shadow-lg border border-sand hidden md:block">
+                            <div class="flex items-center gap-4">
+                                <i class="fa-brands fa-google-drive text-4xl text-blue-500"></i>
+                                <div>
+                                    <p class="text-xs font-bold uppercase tracking-widest text-charcoal">Status</p>
+                                    <p class="text-sm text-softgray">Assets Uploaded Successfully</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Meet The Crew -->
+                <div class="text-center scroll-reveal mb-16">
+                    <h3 class="text-3xl font-serif text-charcoal mb-4">Meet The Awaara Crew</h3>
+                    <p class="text-softgray max-w-2xl mx-auto">"More like friends holding cameras than vendors." We bring immense, positive energy to an otherwise stressful day.</p>
+                </div>
+
+                <!-- Masonry-style Grid with Details -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 scroll-reveal mb-24">
+                    <!-- Image 1 -->
+                    <div class="relative overflow-hidden group rounded-2xl shadow-soft h-[400px]">
+                        <img src="https://images.unsplash.com/photo-1520854221256-17451cc331bf?q=80&w=1000&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-charcoal/90 via-charcoal/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-8 text-left">
+                            <span class="text-cream font-serif italic text-2xl mb-2">The Setup</span>
+                            <span class="text-gray-300 text-sm">Rigging lights for the perfect Sangeet shot.</span>
+                        </div>
+                    </div>
+                    <!-- Image 2 -->
+                    <div class="relative overflow-hidden group rounded-2xl shadow-soft h-[400px]">
+                        <img src="https://images.unsplash.com/photo-1600357077527-930cb7ca7ab5?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-charcoal/90 via-charcoal/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-8 text-left">
+                            <span class="text-cream font-serif italic text-2xl mb-2">Candid Laughter</span>
+                            <span class="text-gray-300 text-sm">Blending into the Haldi crowd.</span>
+                        </div>
+                    </div>
+                    <!-- Image 3 -->
+                    <div class="relative overflow-hidden group rounded-2xl shadow-soft h-[400px]">
+                        <img src="https://images.unsplash.com/photo-1517456793572-1d8efd6dc135?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-charcoal/90 via-charcoal/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-8 text-left">
+                            <span class="text-cream font-serif italic text-2xl mb-2">Drone Sweeps</span>
+                            <span class="text-gray-300 text-sm">Capturing the majestic venue from above.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BTS Specific Review -->
+                <div class="max-w-4xl mx-auto bg-white p-12 rounded-3xl shadow-soft border border-sand scroll-reveal text-center relative">
+                    <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 bg-gold rounded-full flex items-center justify-center text-cream shadow-lg">
+                        <i class="fa-solid fa-camera-retro text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-serif mb-6 mt-4 text-charcoal">"They lived the wedding with us."</h3>
+                    <p class="text-softgray text-lg leading-relaxed mb-8 italic">
+                        "The Awaara team blended right in. Half the time, our guests thought they were our college friends holding cameras! They brought such incredible, positive energy to an otherwise stressful day. And waking up the next morning to a Google Drive folder full of perfect photos was mind-blowing."
+                    </p>
+                    <p class="text-charcoal font-bold text-sm uppercase tracking-[0.2em]">- Meera & Dev</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             TAB 4: PORTAL & ENQUIRY
+             ========================================== -->
+        <section 
+            x-show="activeTab === 4"
+            x-transition:enter="transition-all duration-700 ease-out delay-100"
+            x-transition:enter-start="opacity-0 translate-y-8"
+            x-transition:enter-end="opacity-100 translate-y-0"
+            x-transition:leave="transition-all duration-300 ease-in"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            class="tab-pane bg-subtle-gradient py-24"
+        >
+            <div class="max-w-7xl mx-auto px-6">
+                
+                <div class="text-center scroll-reveal mb-20 max-w-3xl mx-auto">
+                    <p class="text-gold uppercase tracking-[0.2em] text-sm mb-4 font-medium">Reserve Your Dates</p>
+                    <h2 class="text-5xl md:text-6xl font-serif text-charcoal mb-6">Let's Create Magic.</h2>
+                    <p class="text-softgray leading-relaxed text-lg">
+                        Naval Kishore and the team take on a limited number of weddings per season to ensure uncompromising quality and attention to detail. Please fill out the form below, and our studio manager will be in touch within 24 hours.
+                    </p>
+                </div>
+
+                <div class="flex flex-col lg:flex-row gap-16">
+                    
+                    <!-- FAQ & Contact Info -->
+                    <div class="w-full lg:w-5/12 scroll-reveal order-2 lg:order-1">
+                        
+                        <div class="bg-cream p-8 rounded-3xl shadow-sm border border-sand mb-8">
+                            <h4 class="font-serif text-2xl mb-6 text-charcoal">Direct Contact</h4>
+                            <div class="space-y-6">
+                                <div class="flex items-center gap-4 group cursor-pointer">
+                                    <div class="w-12 h-12 rounded-full bg-sand flex items-center justify-center text-gold group-hover:bg-gold group-hover:text-cream transition-colors">
+                                        <i class="fa-solid fa-envelope"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-xs text-charcoal uppercase tracking-[0.1em] mb-1">Email Us</h4>
+                                        <p class="text-softgray text-sm">hello@ydevents.com</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-4 group cursor-pointer">
+                                    <div class="w-12 h-12 rounded-full bg-sand flex items-center justify-center text-gold group-hover:bg-gold group-hover:text-cream transition-colors">
+                                        <i class="fa-brands fa-whatsapp text-xl"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-xs text-charcoal uppercase tracking-[0.1em] mb-1">WhatsApp</h4>
+                                        <p class="text-softgray text-sm">+91 98765 43210</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- FAQ Section -->
+                        <div class="space-y-6 mt-12">
+                            <h4 class="font-serif text-2xl mb-6 text-charcoal">Frequently Asked</h4>
+                            
+                            <div class="border-b border-gold/20 pb-4">
+                                <h5 class="font-bold text-charcoal mb-2 text-sm">Do you travel for destination weddings?</h5>
+                                <p class="text-softgray text-sm leading-relaxed">Absolutely. We are based out of India but travel globally. Whether it's a palace in Rajasthan or a villa in Tuscany, our team is equipped to manage logistics worldwide.</p>
+                            </div>
+                            <div class="border-b border-gold/20 pb-4">
+                                <h5 class="font-bold text-charcoal mb-2 text-sm">How large is your team?</h5>
+                                <p class="text-softgray text-sm leading-relaxed">It scales based on your event. A standard comprehensive package includes 4-6 highly trained specialists (candid photographers, cinematographers, drone operator).</p>
+                            </div>
+                            <div class="pb-4">
+                                <h5 class="font-bold text-charcoal mb-2 text-sm">When will we receive everything?</h5>
+                                <p class="text-softgray text-sm leading-relaxed">Sneak peeks and short reels are delivered the <strong class="text-charcoal">same day via Google Drive</strong>. Full films and edited galleries take 4-6 weeks.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Enhanced Form Area -->
+                    <div class="w-full lg:w-7/12 scroll-reveal order-1 lg:order-2">
+                        <div class="bg-white p-10 md:p-14 rounded-[2rem] shadow-soft border border-sand relative overflow-hidden">
+                            <!-- Decorative element -->
+                            <div class="absolute top-0 right-0 w-48 h-48 bg-blush rounded-bl-full opacity-30 pointer-events-none"></div>
+
+                            <div x-show="formStep === 1" x-transition.opacity.duration.400ms>
+                                <h3 class="text-3xl font-serif mb-2 relative z-10 text-charcoal">Check Availability</h3>
+                                <p class="text-softgray text-sm mb-10 relative z-10">Tell us about your dream celebration.</p>
+                                
+                                <form @submit.prevent="submitForm" class="space-y-8 relative z-10">
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                        <div>
+                                            <label class="block text-xs uppercase tracking-[0.15em] text-softgray mb-3 font-medium">Couple's Names</label>
+                                            <input type="text" required x-model="formData.name" placeholder="e.g. Radhika & Anant" class="w-full bg-cream border-b border-sand focus:border-gold px-2 py-3 text-charcoal outline-none transition-colors placeholder:text-gray-300">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs uppercase tracking-[0.15em] text-softgray mb-3 font-medium">Wedding Date(s)</label>
+                                            <input type="date" required x-model="formData.date" class="w-full bg-cream border-b border-sand focus:border-gold px-2 py-3 text-charcoal outline-none transition-colors">
+                                        </div>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-xs uppercase tracking-[0.15em] text-softgray mb-3 font-medium">Venue & City</label>
+                                        <input type="text" required x-model="formData.venue" placeholder="Where is the magic happening?" class="w-full bg-cream border-b border-sand focus:border-gold px-2 py-3 text-charcoal outline-none transition-colors placeholder:text-gray-300">
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs uppercase tracking-[0.15em] text-softgray mb-3 font-medium">Required Services</label>
+                                        <select x-model="formData.service" class="w-full bg-cream border border-sand focus:border-gold rounded-lg px-4 py-4 text-charcoal outline-none transition-colors appearance-none cursor-pointer shadow-sm text-sm">
+                                            <option>Complete Package (Media + Choreography)</option>
+                                            <option>Full Wedding Media Coverage (YD Events)</option>
+                                            <option>Pre-Wedding Shoot & Story</option>
+                                            <option>Sangeet Choreography Only (Dreamers)</option>
+                                        </select>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs uppercase tracking-[0.15em] text-softgray mb-3 font-medium">Any specific details?</label>
+                                        <textarea rows="3" placeholder="Tell us about your vision, guest count, or if you loved #shivanshu's reel!" class="w-full bg-cream border border-sand focus:border-gold rounded-lg px-4 py-4 text-charcoal outline-none transition-colors resize-none placeholder:text-gray-300 shadow-sm text-sm"></textarea>
+                                    </div>
+
+                                    <button type="submit" class="w-full py-5 bg-charcoal text-cream uppercase tracking-[0.2em] text-sm hover:bg-gold hover:shadow-glow transition-all duration-300 rounded-lg mt-4 font-medium">
+                                        Request Bespoke Proposal
+                                    </button>
+                                </form>
+                            </div>
+
+                            <!-- Success Message -->
+                            <div x-show="formStep === 2" style="display: none;" x-transition.opacity.duration.400ms class="text-center py-20 relative z-10">
+                                <div class="w-24 h-24 bg-blush rounded-full flex items-center justify-center mx-auto mb-8 shadow-inner">
+                                    <i class="fa-solid fa-envelope-open-text text-gold text-4xl"></i>
+                                </div>
+                                <h3 class="text-3xl font-serif mb-4 text-charcoal">Details Received</h3>
+                                <p class="text-softgray mb-10 leading-relaxed max-w-sm mx-auto">Thank you. Naval Kishore and our production team are reviewing your dates. We will send a curated brochure to your inbox shortly.</p>
+                                <button @click="formStep = 1" class="text-xs uppercase tracking-widest text-gold hover:text-charcoal transition-colors border-b border-gold pb-1">
+                                    Submit another enquiry
+                                </button>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-charcoal text-cream py-16 border-t-[6px] border-gold">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-12 text-center md:text-left">
+            
+            <div class="flex flex-col items-center md:items-start">
+                <div class="font-serif text-2xl tracking-wider mb-2">
+                    YD Events & <span class="italic text-gold">Dreamers Wedding</span>
+                </div>
+                <div class="text-xs font-sans text-gray-400 tracking-[0.2em] uppercase mb-6">
+                    By Naval Kishore
+                </div>
+                <p class="text-gray-400 text-sm leading-relaxed max-w-xs">
+                    Crafting cinematic memories and viral moments worldwide. Elevating the standard of wedding storytelling.
+                </p>
+            </div>
+
+            <div class="flex flex-col items-center">
+                <h4 class="font-serif text-lg mb-6 text-gold">Connect</h4>
+                <div class="flex gap-6">
+                    <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-gold hover:text-charcoal transition-colors"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-gold hover:text-charcoal transition-colors"><i class="fa-brands fa-youtube"></i></a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-gold hover:text-charcoal transition-colors"><i class="fa-brands fa-pinterest"></i></a>
+                </div>
+            </div>
+
+            <div class="flex flex-col items-center md:items-end justify-center">
+                <div class="text-xs text-gray-500 tracking-widest uppercase">
+                    &copy; 2026 YD Events & Dreamers Wedding
+                </div>
+                <div class="text-xs text-gray-500 tracking-widest mt-2 hover:text-gold cursor-pointer transition-colors">
+                    Privacy Policy | Terms of Service
+                </div>
+            </div>
+
+        </div>
+    </footer>
+
+</body>
+</html>
